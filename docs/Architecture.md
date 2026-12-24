@@ -235,7 +235,7 @@ Deliberately minimal — the system must degrade gracefully without it:
 | Store-and-forward queue | Holding ciphertext bundles for offline devices until they reconnect |
 | Presence | Best-effort online/offline hints for the device dashboard |
 
-The server **cannot** read notes, files, clipboard data, or commands. It does see metadata (device IDs, message sizes, timing, IPs) — this is documented honestly in [Security.md](Security.md). MVP runs on Fastify with in-memory queues; PostgreSQL/Redis/S3-compatible storage and coturn (TURN) arrive when persistence and NAT traversal demand them.
+The server **cannot** read notes, files, clipboard data, or commands. It does see metadata (device IDs, message sizes, timing, IPs) — this is documented honestly in [Security.md](Security.md). `apps/server` runs on Fastify with in-memory queues; `apps/worker` runs the same relay on Cloudflare Workers, on the web app's own address, and keeps workspaces and queues in Durable Object storage so a restart doesn't lose them. PostgreSQL/Redis/S3-compatible storage and coturn (TURN) arrive when persistence and NAT traversal demand them.
 
 ---
 
@@ -250,6 +250,7 @@ The server **cannot** read notes, files, clipboard data, or commands. It does se
 | `@screenmesh/sync` | Operation log, CRDT (Yjs) integration, delivery lifecycle, store–carry–forward, capability resolution | protocol, crypto, storage, transport |
 | `@screenmesh/web` | React PWA | all packages |
 | `@screenmesh/server` | Fastify signaling + relay | protocol |
+| `@screenmesh/worker` | The web app and the same relay on Cloudflare Workers; reuses the relay code in `apps/server/src` | protocol, crypto, server |
 | `@screenmesh/agent` | Desktop agent CLI — Node process reusing crypto/sync/transport directly; approval-gated command/agent_task execution | protocol, crypto, storage, sync, transport |
 
 Dependency rule: packages may only depend downward in this table. `protocol` has zero dependencies; nothing imports from `apps/`. `apps/agent` depends on packages the same way `apps/web` does — it's a third client of the same shared stack, not a new layer.

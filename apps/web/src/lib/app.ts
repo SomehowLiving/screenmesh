@@ -62,13 +62,11 @@ export interface Session {
  * In dev, the relay is proxied same-origin under /api (see vite.config.ts),
  * so every device simply talks to whatever host it loaded the page from.
  *
- * In production this is deliberately NOT relied on: Vercel's rewrites
- * reliably proxy plain HTTP but do not guarantee proxying a live
- * WebSocket upgrade to an external destination, and the relay connection
- * IS a WebSocket. VITE_RELAY_ORIGIN (set in the Vercel project's env
- * vars to the Railway relay's own https:// origin) makes the deployed
- * PWA talk to the relay directly — same-origin rewriting is only used
- * when that var is unset, i.e. local dev.
+ * On Cloudflare (apps/worker) the web app and the relay also share one
+ * origin, so nothing needs setting. Set VITE_RELAY_ORIGIN at build time only
+ * when the relay runs somewhere else (for example apps/server on its own
+ * host): the app then talks to that origin directly, because static hosts
+ * don't reliably proxy a WebSocket.
  */
 export function serverBaseUrl(): string {
   const override = import.meta.env.VITE_RELAY_ORIGIN as string | undefined;
@@ -108,7 +106,7 @@ export async function listLanCandidates(): Promise<LanCandidate[]> {
  * join links/QRs would be useless to a phone — ask the server for this
  * machine's best-guess LAN address and use that instead.
  *
- * When VITE_RELAY_ORIGIN is set (production), it wins outright: other
+ * When VITE_RELAY_ORIGIN is set, it wins outright: other
  * devices should be told to reach the relay directly, not via whatever
  * domain served the page — see serverBaseUrl()'s doc comment for why.
  */
@@ -408,7 +406,7 @@ export async function leaveWorkspace(db: ScreenMeshDb): Promise<void> {
 export function makeJoinUrl(payload: PairingPayload): string {
   // The pairing code is URL-safe by construction — no percent-encoding,
   // which keeps the QR in the compact alphanumeric-ish density range.
-  // A production relay is an API service, not the web application. Opening
+  // A separately hosted relay is an API service, not the web application. Opening
   // its root produces the Fastify "Route GET:/ not found" response. Open the
   // deployed app instead; once loaded, it reads VITE_RELAY_ORIGIN to join via
   // the relay. Local development retains the advertised LAN/Vite origin.

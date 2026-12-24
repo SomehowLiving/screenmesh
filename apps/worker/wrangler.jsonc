@@ -1,0 +1,20 @@
+{
+  "$schema": "https://unpkg.com/wrangler@4/config-schema.json",
+  // The web app as static files, plus the relay and pairing API under /api.
+  // Only /api runs code; opening the app itself doesn't.
+  "name": "screenmesh",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    // Built by `pnpm --filter @screenmesh/web build`.
+    "directory": "../web/dist",
+    "run_worker_first": ["/api/*"],
+    "not_found_handling": "404-page"
+  },
+  // SQLite-backed Durable Objects are included in the free plan.
+  "durable_objects": { "bindings": [{ "name": "RELAY", "class_name": "RelayObject" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RelayObject"] }],
+  "routes": [{ "pattern": "screenmesh.somehowliving.tech", "custom_domain": true }]
+}

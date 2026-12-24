@@ -1,0 +1,20 @@
+{
+  "name": "@screenmesh/worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npx -y wrangler@4 dev",
+    "typecheck": "tsc --noEmit",
+    "test:restart": "tsx scripts/restart-smoke.ts",
+    "deploy": "pnpm --filter @screenmesh/web build && npx -y wrangler@4 deploy"
+  },
+  "dependencies": {
+    "@screenmesh/crypto": "workspace:*",
+    "@screenmesh/protocol": "workspace:*"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20260101.0",
+    "typescript": "^5.7.0"
+  }
+}
