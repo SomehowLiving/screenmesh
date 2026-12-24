@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Button } from "./ui/button.js";
 import { SelectMenu } from "./ui/select-menu.js";
+import { SiteFooter } from "./SiteFooter.js";
 import { MeshMark } from "./mesh-icons.js";
 
 const TTL_CHOICES: Array<{ label: string; ms?: number }> = [
@@ -29,7 +30,7 @@ export function LandingView(props: {
           <MeshMark className="size-8" />
           <h1 className="mt-4 text-2xl font-semibold">ScreenMesh</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Your devices. One encrypted mesh. No account, no cloud, no central server.
+            Your devices, one encrypted mesh, no account. They talk directly when they can, and through a relay that only sees encrypted data when they can't.
           </p>
         </div>
 
@@ -112,6 +113,7 @@ export function LandingView(props: {
             </div>
           </section>
         </div>
+        <SiteFooter />
       </div>
     </div>
   );

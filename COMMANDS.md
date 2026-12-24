@@ -38,6 +38,20 @@ reach it, and proxies `/api` to the relay server same-origin.
 **Run both**: open two terminals, one per command above. `dev:server`
 must be running before `dev:web` can pair/sync.
 
+## Run and deploy on Cloudflare
+
+`apps/worker` serves the built web app and the relay from one address,
+https://screenmesh.somehowliving.tech.
+
+```bash
+pnpm --filter @screenmesh/web build
+pnpm --filter @screenmesh/worker dev      # http://localhost:8787, app and /api
+pnpm --filter @screenmesh/worker run deploy
+```
+
+It uses the same port as `dev:server`, so run one or the other. The smoke
+tests below work against both. Deploying needs `npx wrangler@4 login` once.
+
 ## Run the desktop agent
 
 A browser tab can't spawn a shell, so approval-gated command execution

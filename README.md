@@ -78,6 +78,7 @@ The deeper route reasoning remains available in Transfers, Activity, and Mesh ra
 apps/
   web/       React PWA and local-first workspace UI
   server/    Fastify relay, pairing API, encrypted store-and-forward
+  worker/    The web app and the same relay on Cloudflare Workers
   agent/     Approval-gated desktop command and task agent
   android/   Native Android implementation
 packages/

@@ -3,11 +3,13 @@ import react from "@vitejs/plugin-react";
 import basicSsl from "@vitejs/plugin-basic-ssl";
 import tailwindcss from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
+import { prerenderFirstScreen } from "./prerender.js";
 
 export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    prerenderFirstScreen(),
     // Self-signed HTTPS: Web Crypto (device identities, envelope encryption)
     // requires a secure context, and localhost doesn't count on OTHER
     // devices. Phones hitting the LAN URL get a cert warning once — proceed.
@@ -18,7 +20,7 @@ export default defineConfig({
         name: "ScreenMesh",
         short_name: "ScreenMesh",
         description:
-          "Encrypted device-to-device relay. Move notes, links, files, and clipboard items across your machines — no accounts, no cloud, no trace left behind.",
+          "Send notes, links, files and code between your own phone, laptop and desktop. End-to-end encrypted, no account, open source.",
         theme_color: "#fafafa",
         background_color: "#fafafa",
         display: "standalone",

@@ -23,6 +23,12 @@ interface WorkspaceRecord {
   pairingRotationNonces: Map<string, number>;
 }
 
+/** A workspace as plain JSON, for hosts that keep it across restarts. */
+export type WorkspaceSnapshot = Omit<WorkspaceRecord, "devices" | "pairingRotationNonces"> & {
+  devices: StoredDevice[];
+  pairingRotationNonces: Array<[string, number]>;
+};
+
 export interface RegistryError {
   code: number;
   message: string;
@@ -38,12 +44,31 @@ export function isRegistryError(value: unknown): value is RegistryError {
 }
 
 /**
- * In-memory workspace + device registry (MVP). The server knows device
- * identities and public keys — metadata, never payloads. Durable storage
- * (PostgreSQL/Redis) replaces this when persistence matters.
+ * In-memory workspace + device registry. The server knows device
+ * identities and public keys — metadata, never payloads. The Fastify server
+ * keeps it in memory only; a host with storage passes `onChange` to save each
+ * changed workspace, and hands the snapshots back to `restore` on start.
  */
 export class WorkspaceRegistry {
   private readonly workspaces = new Map<string, WorkspaceRecord>();
+
+  constructor(private readonly onChange?: (snapshot: WorkspaceSnapshot) => void) {}
+
+  restore(snapshot: WorkspaceSnapshot): void {
+    this.workspaces.set(snapshot.id, {
+      ...snapshot,
+      devices: new Map(snapshot.devices.map((device) => [device.id, device])),
+      pairingRotationNonces: new Map(snapshot.pairingRotationNonces),
+    });
+  }
+
+  private changed(ws: WorkspaceRecord): void {
+    this.onChange?.({
+      ...ws,
+      devices: [...ws.devices.values()],
+      pairingRotationNonces: [...ws.pairingRotationNonces],
+    });
+  }
 
   create(req: CreateWorkspaceRequest): RegistryError | null {
     if (this.workspaces.has(req.workspace.id)) {
@@ -62,6 +87,7 @@ export class WorkspaceRegistry {
       pairingRotationNonces: new Map(),
     };
     this.workspaces.set(record.id, record);
+    this.changed(record);
     return null;
   }
 
@@ -86,6 +112,7 @@ export class WorkspaceRegistry {
     }
     pairing.used = true;
     ws.devices.set(req.device.id, { ...req.device, lastSeenAt: Date.now() });
+    this.changed(ws);
     return {
       workspace: {
         id: ws.id,
@@ -118,6 +145,7 @@ export class WorkspaceRegistry {
     }
     ws.pairingRotationNonces.set(nonce, now + 60_000);
     ws.pairing = { token, expiresAt: tokenExpiresAt, used: false };
+    this.changed(ws);
     return null;
   }
 
@@ -143,6 +171,7 @@ export class WorkspaceRegistry {
     if (!ws.devices.delete(deviceId)) {
       return { code: 404, message: "device is not in this workspace" };
     }
+    this.changed(ws);
     return null;
   }
 
@@ -181,8 +210,11 @@ export class WorkspaceRegistry {
   }
 
   touch(workspaceId: string, deviceId: string, at: number): void {
-    const device = this.workspaces.get(workspaceId)?.devices.get(deviceId);
-    if (device) device.lastSeenAt = at;
+    const ws = this.workspaces.get(workspaceId);
+    const device = ws?.devices.get(deviceId);
+    if (!ws || !device) return;
+    device.lastSeenAt = at;
+    this.changed(ws);
   }
 
   /** A device updates what it advertises (e.g. "I now expose a terminal"). */
@@ -191,9 +223,11 @@ export class WorkspaceRegistry {
     deviceId: string,
     capabilities: string[],
   ): RegistryError | null {
-    const device = this.workspaces.get(workspaceId)?.devices.get(deviceId);
-    if (!device) return { code: 404, message: "device is not in this workspace" };
+    const ws = this.workspaces.get(workspaceId);
+    const device = ws?.devices.get(deviceId);
+    if (!ws || !device) return { code: 404, message: "device is not in this workspace" };
     device.capabilities = capabilities;
+    this.changed(ws);
     return null;
   }
 }

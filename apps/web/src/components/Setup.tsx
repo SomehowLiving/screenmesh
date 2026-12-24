@@ -3,6 +3,7 @@ import type { DeviceType } from "@screenmesh/protocol";
 import { defaultDeviceType } from "../lib/app.js";
 import { Button } from "./ui/button.js";
 import { SelectMenu } from "./ui/select-menu.js";
+import { SiteFooter } from "./SiteFooter.js";
 import { DeviceTypeIcon, LockIcon, MeshMark } from "./mesh-icons.js";
 
 const DEVICE_TYPE_OPTIONS: Array<{ value: DeviceType; label: string }> = [
@@ -21,19 +22,19 @@ export function SetupView(props: {
   const [type, setType] = useState<DeviceType>(defaultDeviceType());
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-4 py-8 text-foreground sm:px-6">
+    <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-background px-4 py-8 text-foreground sm:px-6">
       <div className="pointer-events-none absolute inset-0 opacity-70 [background:radial-gradient(circle_at_18%_20%,oklch(0.94_0_0_/_75%),transparent_30%),radial-gradient(circle_at_80%_85%,oklch(0.96_0_0_/_85%),transparent_26%)] dark:opacity-25" />
       <div className="relative grid w-full max-w-4xl overflow-hidden rounded-2xl border border-border bg-card/90 shadow-[0_18px_60px_oklch(0_0_0_/_0.08)] backdrop-blur sm:grid-cols-[1.08fr_.92fr]">
-        <section className="hidden border-r border-border p-8 sm:flex sm:flex-col lg:p-10">
+        <section className={`${props.joining ? "hidden sm:flex" : "flex"} flex-col border-b border-border p-6 sm:border-r sm:border-b-0 sm:p-8 lg:p-10`}>
           <div className="flex items-center gap-2.5">
             <span className="grid size-8 place-items-center rounded-lg bg-foreground text-background"><MeshMark className="size-4.5" /></span>
             <span className="text-sm font-semibold">ScreenMesh</span>
           </div>
-          <div className="mt-auto">
+          <div className="mt-8 sm:mt-auto sm:pt-10">
             <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">Your private device mesh</p>
-            <h2 className="mt-3 max-w-sm text-3xl font-semibold leading-tight tracking-tight">Move work between your devices without moving it through an app you do not trust.</h2>
+            <h1 className="mt-3 max-w-sm text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">Move work between your devices without moving it through an app you do not trust.</h1>
             <p className="mt-4 max-w-md text-sm leading-6 text-muted-foreground">Pair the screens you use. Send a note, document, link, code snippet, image, or file. If a device is offline, ScreenMesh keeps the encrypted object safe until it can deliver.</p>
-            <div className="mt-7 grid gap-2">
+            <div className="mt-7 hidden gap-2 sm:grid">
               <SetupFact icon={<LockIcon />} title="Private by design" detail="Keys are created on your device. Relays route encrypted bytes, not readable content." />
               <SetupFact icon={<MeshMark />} title="Works across your screens" detail="Phone, laptop, tablet, desktop, and display can become one workspace." />
               <SetupFact icon={<DeviceTypeIcon deviceType="laptop" />} title="Reliable when devices sleep" detail="Offline deliveries queue safely and resume when a trusted route returns." />
@@ -41,14 +42,14 @@ export function SetupView(props: {
           </div>
         </section>
         <section className="p-6 sm:p-8 lg:p-10">
-          <div className="flex items-center gap-2.5 sm:hidden">
+          <div className={`${props.joining ? "flex" : "hidden"} items-center gap-2.5 sm:hidden`}>
             <span className="grid size-8 place-items-center rounded-lg bg-foreground text-background"><MeshMark className="size-4.5" /></span>
             <span className="text-sm font-semibold">ScreenMesh</span>
           </div>
-          <p className="mt-7 text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground sm:mt-0">First, this device</p>
-          <h1 className="mt-2 text-2xl font-semibold tracking-tight">
+          <p className={`${props.joining ? "mt-7" : ""} text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground sm:mt-0`}>First, this device</p>
+          <h2 className="mt-2 text-2xl font-semibold tracking-tight">
             {props.joining ? "Give this device a name" : "Name this device"}
-          </h1>
+          </h2>
           <p className="mt-2 max-w-sm text-sm leading-6 text-muted-foreground">
             {props.joining
               ? "Other devices in this workspace will see this name. You can choose something familiar, like “Nidhi’s Laptop”."
@@ -90,6 +91,7 @@ export function SetupView(props: {
         </form>
         </section>
       </div>
+      <SiteFooter />
     </div>
   );
 }
