@@ -1,3 +1,3 @@
-# Vite fingerprints everything under /assets/, so browsers can keep it a year.
-/assets/*
-  Cache-Control: public, max-age=31536000, immutable
+# No long cache for /assets/*. Cloudflare applies these rules to missing files
+# too, so a browser that asked during a deploy could keep the wrong answer for
+# a year and be left with a broken page. By default it checks each time.
